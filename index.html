@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <!-- Previewed Markdown is untrusted: no inline script or event handlers, no frames, no forms. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" />
+  <title>Bennyhoff Text Editor</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="node_modules/codemirror/lib/codemirror.css" />
+  <link rel="stylesheet" href="node_modules/codemirror/theme/material-darker.css" />
+</head>
+<body>
+  <div id="errbar" style="display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#5a1d1d;color:#ffd7d7;padding:6px 12px;font-size:12px;font-family:monospace"></div>
+  <div id="ctxmenu"></div>
+  <div id="resize-grip" title="Drag to resize window"></div>
+  <div id="modal">
+    <div class="box">
+      <div class="title" id="modal-title"></div>
+      <input id="modal-input" type="text" spellcheck="false" />
+      <div class="btns">
+        <button id="modal-cancel">Cancel</button>
+        <button id="modal-ok" class="primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tc-modal">
+    <div class="box">
+      <div class="title">Time card entry</div>
+      <div class="row"><label>Date</label><input id="tc-date" type="text" spellcheck="false" /></div>
+      <div class="row"><label>Code</label><input id="tc-code" type="text" spellcheck="false" placeholder="e.g. P123-001" /></div>
+      <div class="row"><label>Hours</label><input id="tc-hours" type="text" spellcheck="false" placeholder="e.g. 1.5" /></div>
+      <div class="row"><label>Description</label><input id="tc-desc" type="text" /></div>
+      <div id="tc-preview"></div>
+      <div class="btns">
+        <button id="tc-cancel">Cancel</button>
+        <button id="tc-ok" class="primary">Append to file</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="search-panel">
+    <div class="box">
+      <div id="search-status"></div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+  <div id="app">
+    <div id="menubar">
+      <span class="brand">Bennyhoff Text Editor</span>
+      <span class="menu-item" data-cmd="open-folder">Add project folder</span>
+      <span class="menu-item" data-cmd="save">Save</span>
+      <span class="menu-item" data-cmd="save-as">Save As</span>
+      <span class="menu-item" data-cmd="undo" title="Ctrl+Z">Undo</span>
+      <span class="menu-item" data-cmd="redo" title="Ctrl+Y">Redo</span>
+      <span class="menu-item" data-cmd="copy" title="Ctrl+C: copy the selected text">Copy</span>
+      <span class="menu-item" data-cmd="new-txt">New Text</span>
+      <span class="menu-item" data-cmd="new-sql">New SQL</span>
+      <span class="menu-item" data-cmd="refresh">Refresh</span>
+      <span class="menu-item" data-cmd="timecard" title="Append an hours line to the current file">Time Card</span>
+      <span class="menu-item" data-cmd="insert-date" title="Ctrl+;">Insert Date</span>
+      <span class="spacer"></span>
+      <input id="search-input" type="text" spellcheck="false" placeholder="🔍 Search all notes (Ctrl+Shift+F)" />
+    </div>
+
+    <div id="toolbar">
+      <label>Font</label>
+      <select id="font-family"></select>
+      <label>Size</label>
+      <select id="font-size"></select>
+      <div class="zoom">
+        <button id="zoom-out" title="Ctrl -">&minus;</button>
+        <span class="pct" id="zoom-pct">100%</span>
+        <button id="zoom-in" title="Ctrl +">+</button>
+      </div>
+      <button id="tsql-btn" class="ctl" title="Convert current tab to T-SQL">→ T-SQL</button>
+      <label>Language</label>
+      <select id="lang-select" title="Convert the current tab to this language">
+        <option value="text/plain">Text</option>
+        <option value="text/x-mssql">T-SQL</option>
+        <option value="text/x-markdown">Markdown</option>
+        <option value="application/json">JSON</option>
+        <option value="application/x-powershell">PowerShell</option>
+        <option value="text/javascript">JavaScript</option>
+        <option value="text/html">XML/HTML</option>
+        <option value="text/csv">CSV</option>
+      </select>
+      <div class="seg" id="view-toggle" style="display:none">
+        <button data-view="edit" class="active">Edit</button>
+        <button data-view="preview">Preview</button>
+      </div>
+      <button id="sql-fmt-btn" class="ctl" title="Format SQL (selection or whole file)" style="display:none">Format SQL</button>
+      <button id="sql-copy-btn" class="ctl" title="Copy selection, or the current statement, to the clipboard" style="display:none">Copy statement</button>
+      <button id="md-bold-btn" class="ctl" title="Bold (Ctrl+B)" style="display:none">B</button>
+      <button id="md-bullet-btn" class="ctl" title="Bullet list" style="display:none">&bull; List</button>
+      <span class="spacer"></span>
+      <label style="display:flex;align-items:center;gap:5px;cursor:pointer">
+        <input type="checkbox" id="linenums" /> Lines
+      </label>
+      <label style="display:flex;align-items:center;gap:5px;cursor:pointer">
+        <input type="checkbox" id="wrap" checked /> Wrap
+      </label>
+      <label style="display:flex;align-items:center;gap:5px;cursor:pointer">
+        <input type="checkbox" id="autosave" checked /> Auto-save
+      </label>
+      <button id="pw-btn" class="ctl" title="Generate a 12-character password and copy it" style="cursor:pointer">🔑 Password</button>
+      <button id="theme-btn" class="ctl" title="Toggle light/dark theme" style="cursor:pointer">☾ Dark</button>
+    </div>
+
+    <div id="body">
+      <div id="sidebar">
+        <div class="head">
+          <span>Workspace</span>
+          <span style="display:flex;gap:8px">
+            <button id="search-open" title="Search all notes (Ctrl+Shift+F)">🔍</button>
+            <button id="refresh" title="Refresh (F5)">⟳</button>
+            <button id="add-folder" title="Add project folder">+ Add</button>
+          </span>
+        </div>
+        <div id="tree"></div>
+      </div>
+
+      <div id="splitter" title="Drag to resize"></div>
+
+      <div id="editor">
+        <div id="tabs"></div>
+        <div id="findbar">
+          <input id="find-input" type="text" spellcheck="false" placeholder="Find in this file…" />
+          <label title="Match case"><input type="checkbox" id="find-case" /> Aa</label>
+          <span id="find-count"></span>
+          <button id="find-prev" title="Previous (Shift+Enter)">▲</button>
+          <button id="find-next" title="Next (Enter)">▼</button>
+          <button id="find-close" title="Close (Esc)">✕</button>
+        </div>
+        <div id="pane">
+          <div id="empty">
+            <div>No file open</div>
+            <div style="font-size:12px">Add a project folder, then click a file.</div>
+          </div>
+          <textarea id="cm-area"></textarea>
+          <div id="preview"><div class="md-body"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="status">
+      <span id="status-left">No workspace</span>
+      <span id="status-right"></span>
+    </div>
+  </div>
+
+  <script src="node_modules/codemirror/lib/codemirror.js"></script>
+  <script src="node_modules/codemirror/mode/sql/sql.js"></script>
+  <script src="node_modules/codemirror/mode/javascript/javascript.js"></script>
+  <script src="node_modules/codemirror/mode/powershell/powershell.js"></script>
+  <script src="node_modules/codemirror/mode/xml/xml.js"></script>
+  <script src="node_modules/codemirror/mode/markdown/markdown.js"></script>
+  <script src="node_modules/codemirror/addon/search/searchcursor.js"></script>
+  <script src="node_modules/codemirror/addon/edit/matchbrackets.js"></script>
+  <script src="node_modules/codemirror/addon/edit/closebrackets.js"></script>
+  <script src="node_modules/codemirror/addon/edit/continuelist.js"></script>
+  <script src="node_modules/marked/marked.min.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

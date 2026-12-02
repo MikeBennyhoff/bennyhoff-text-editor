@@ -1,0 +1,58 @@
+# Bennyhoff Text Editor
+
+A desktop notepad that works on folders. Add one or more project folders, open the
+files in tabs, and write.
+
+## What it does
+
+- Folder tree for several projects, with new file, new folder, rename, move, delete to
+  the recycle bin and copy path.
+- Tabs that come back when you reopen the editor, autosave and crash recovery.
+- Highlighting for T-SQL, Markdown, JSON and PowerShell.
+- Preview for Markdown, and CSV shown as a table you can filter.
+- Spell check (US English), light and dark themes, search across your folders.
+- Small extras: insert today's date, add a time card line to an hours file, format
+  T-SQL, generate a password.
+
+The folder tree and search cover `.txt`, `.sql`, `.md`, `.markdown` and `.csv` files.
+Open other text files by dragging them onto the window.
+
+## Run it
+
+Needs [Node.js](https://nodejs.org) 22.12 or later. Made and used on Windows; other systems have not
+been tried.
+
+```
+npm install
+npm start
+```
+
+To build a copy you can run without Node.js:
+
+```
+npm run dist:portable    # a folder under dist\
+npm run dist             # an installer under installer\
+```
+
+The builds are not code-signed, so Windows may warn you when you run them.
+
+## Things to know
+
+- The editor can read, change and delete the files you open it on. Changes are saved
+  automatically unless you turn Auto-save off.
+- It opens UTF-8 and UTF-16 (little-endian) text and saves each file with the same
+  encoding and line endings. Other encodings are not opened.
+- The Markdown preview keeps plain formatting only: no scripts, styles or remote
+  images. Web links open in your browser.
+- Settings are kept in your user profile, in `%APPDATA%\folderpad`.
+- It is built on Electron 32, which no longer gets security updates. Update Electron
+  before you rely on this for files you do not trust.
+
+## Built with
+
+[Electron](https://www.electronjs.org), [CodeMirror](https://codemirror.net/5/) and
+[marked](https://marked.js.org), each under its own MIT license.
+
+## License
+
+[MIT](LICENSE). It comes as it is, with no warranty.
