@@ -111,9 +111,13 @@ app.on('activate', () => {
 
 // --- Folder / file bridge -------------------------------------------------
 
+// Since Electron 43 a dialog with no folder opens in Downloads, so remember the last folder used here.
+let lastDialogDir = '';
+
 ipcMain.handle('pick-folder', async () => {
-  const res = await dialog.showOpenDialog(win, { properties: ['openDirectory'] });
+  const res = await dialog.showOpenDialog(win, { defaultPath: lastDialogDir || undefined, properties: ['openDirectory'] });
   if (res.canceled || !res.filePaths.length) return null;
+  lastDialogDir = path.dirname(res.filePaths[0]);
   return res.filePaths[0];
 });
 
@@ -151,7 +155,7 @@ ipcMain.handle('write-file', async (_e, filePath, content, encoding) => {
 
 ipcMain.handle('save-as', async (_e, defaultName, content, encoding) => {
   const res = await dialog.showSaveDialog(win, {
-    defaultPath: defaultName || 'untitled.txt',
+    defaultPath: path.join(lastDialogDir, defaultName || 'untitled.txt'),
     filters: [
       { name: 'Text', extensions: ['txt'] },
       { name: 'Markdown', extensions: ['md'] },
@@ -160,6 +164,7 @@ ipcMain.handle('save-as', async (_e, defaultName, content, encoding) => {
     ]
   });
   if (res.canceled || !res.filePath) return null;
+  lastDialogDir = path.dirname(res.filePath);
   await fs.writeFile(res.filePath, encodeText(content, encoding));
   return res.filePath;
 });
@@ -224,8 +229,8 @@ ipcMain.handle('dir-name', (_e, p) => path.dirname(p));
 ipcMain.handle('join-path', (_e, dir, name) => path.join(dir, name));
 
 ipcMain.handle('read-clipboard', () => clipboard.readText());
-ipcMain.handle('copy-text', (_e, text) => {
-  clipboard.writeText(text == null ? '' : String(text));
+ipcMain.handle('copy-text', async (_e, text) => {
+  await clipboard.writeText(text == null ? '' : String(text));
   return true;
 });
 

@@ -45,8 +45,9 @@ The builds are not code-signed, so Windows may warn you when you run them.
 - The Markdown preview keeps plain formatting only: no scripts, styles or remote
   images. Web links open in your browser.
 - Settings are kept in your user profile, in `%APPDATA%\folderpad`.
-- It is built on Electron 32, which no longer gets security updates. Update Electron
-  before you rely on this for files you do not trust.
+- It is built on Electron 45. Each Electron release gets security updates for a limited
+  time, so keep it current, above all before you open files you do not trust.
+- The first `npm start` downloads Electron itself, so it needs a network connection.
 
 ## Built with
 
