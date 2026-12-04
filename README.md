@@ -34,7 +34,8 @@ npm run dist:portable    # a folder under dist\
 npm run dist             # an installer under installer\
 ```
 
-The builds are not code-signed, so Windows may warn you when you run them.
+The installer on the Releases page and the program inside it are signed by Bennyhoff Products And Services LLC; Windows may still warn on a new release.
+A build you make yourself is not signed.
 
 ## Things to know
 
