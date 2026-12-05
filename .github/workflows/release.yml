@@ -112,7 +112,7 @@ jobs:
         run: |
           $notes = Join-Path $env:RUNNER_TEMP 'notes.md'
           $text = @(
-            '## Bennyhoff Text Editor ' + $env:VERSION,
+            "## Bennyhoff Text Editor $env:VERSION",
             '',
             '**Signed** by Bennyhoff Products And Services LLC: the installer and the main program.',
             '',
