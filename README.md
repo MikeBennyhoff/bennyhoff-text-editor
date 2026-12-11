@@ -1,5 +1,10 @@
 # Bennyhoff Text Editor
 
+**What it does:** A Windows text and SQL editor that works on folders, with Markdown and CSV preview.  
+**Who it is for:** DBAs, developers and writers who keep notes and scripts in folders.  
+**Install:** run the installer from the [Releases page](https://github.com/MikeBennyhoff/bennyhoff-text-editor/releases/latest).  
+**More:** [Free tools](https://bps-corp.com/Free/Tools). SQL Server audits, monitoring and AI tools: [Bennyhoff Products and Services](https://bps-corp.com).
+
 A desktop notepad that works on folders. Add one or more project folders, open the
 files in tabs, and write.
 
